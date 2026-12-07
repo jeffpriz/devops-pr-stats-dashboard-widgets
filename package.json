@@ -1,0 +1,34 @@
+{
+  "name": "devops-pr-stats-dashboard-widgets",
+  "version": "1.0.0",
+  "description": "This repo will hold definition of an Azure DevOps extension that contains Azure DevOps dashboard widgets that display statistics for Azure Repos",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "http://localhost:26831/jeffpriz/devops-pr-stats-dashboard-widgets"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "azure-devops-extension-api": "5.281.0",
+    "azure-devops-extension-sdk": "4.2.0",
+    "azure-devops-ui": "2.283.0",
+    "react": "16.14.0",
+    "react-dom": "16.14.0"
+  },
+  "devDependencies": {
+    "@types/react": "16.14.71",
+    "@types/react-dom": "16.9.25",
+    "tfx-cli": "0.24.2",
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  },
+  "overrides": {
+    "glob": "15.0.2",
+    "minimatch": "11.0.10"
+  }
+}
