@@ -7,7 +7,7 @@
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "package": "npm run build && tfx extension create --manifest-globs vss-extension.json --output-path dist"
+    "package": "npm run build && tfx extension create --manifest-globs vss-extension.json --output-path dist",
     "package-test": "npm run build && tfx extension create --manifest-globs vss-extension-private.json --output-path dist"
   },
   "repository": {
