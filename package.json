@@ -1,0 +1,37 @@
+{
+  "name": "devops-pr-stats-dashboard-widgets",
+  "version": "1.0.0",
+  "description": "Azure DevOps dashboard widget for pull request duration",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "package": "npm run build && tfx extension create --manifest-globs vss-extension.json --output-path dist"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-or-later",
+  "dependencies": {
+    "azure-devops-extension-api": "5.281.0",
+    "azure-devops-extension-sdk": "4.2.0",
+    "azure-devops-ui": "2.283.0",
+    "react": "16.14.0",
+    "react-dom": "16.14.0"
+  },
+  "devDependencies": {
+    "@types/react": "16.14.71",
+    "@types/react-dom": "16.9.25",
+    "tfx-cli": "0.24.2",
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  },
+  "overrides": {
+    "glob": "15.0.2",
+    "minimatch": "11.0.10"
+  }
+}
