@@ -25,6 +25,11 @@ version in `vss-extension.json` before uploading a new release. The extension
 requests read access to code (`vso.code`); users also need permission to read
 the selected repository.
 
+The GitHub Actions CI workflow scans the code with CodeQL, runs the tests, and
+builds the VSIX using `vss-extension.json`. Download the `extension-vsix`
+artifact from a successful workflow run. CI does not publish the extension;
+the package uses the publisher specified in the manifest.
+
 Add **Pull Request Duration** or **Closed Pull Requests** to a project team
 dashboard, configure the repository and lookback period, and save. Each widget
 has its own settings and refreshes when the dashboard loads and when its
