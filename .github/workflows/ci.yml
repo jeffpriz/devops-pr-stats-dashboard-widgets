@@ -33,9 +33,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run package
-      - run: npm run package-test
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: extension-vsix
+          path: dist/*.vsix
+          if-no-files-found: error      
+      - run: npm run package-test
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: extension-vsix-test
           path: dist/*.vsix
           if-no-files-found: error
