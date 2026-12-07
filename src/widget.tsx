@@ -46,7 +46,7 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
       const start = new Date(end.getTime() - config.days * 24 * 60 * 60 * 1000);
       const project = await projectId();
       const criteria = {
-        status: PullRequestStatus.All,
+        status: PullRequestStatus.Completed,
         queryTimeRangeType: PullRequestTimeRangeType.Closed,
         minTime: start,
         maxTime: end
@@ -78,11 +78,11 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
       {loading ? <Spinner label="Loading pull requests" /> : count !== undefined &&
         (this.props.kind === "count" ? <>
           <div className="average">{count}</div>
-          <p>PR{count === 1 ? "" : "s"} closed in the last {days} days</p>
-        </> : count === 0 ? <p>No pull requests closed in the last {days} days.</p> :
+          <p>PR{count === 1 ? "" : "s"} completed in the last {days} days</p>
+        </> : count === 0 ? <p>No pull requests completed in the last {days} days.</p> :
           <>
             <div className="average">{((averageMilliseconds || 0) / 3600000).toFixed(1)} hours</div>
-            <p>Average for {count} PR{count === 1 ? "" : "s"} closed in the last {days} days</p>
+            <p>Average for {count} PR{count === 1 ? "" : "s"} completed in the last {days} days</p>
             <p className="note">Includes time in draft.</p>
           </>)}
     </main>;

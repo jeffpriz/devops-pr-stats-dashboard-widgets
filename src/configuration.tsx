@@ -79,7 +79,7 @@ class Configuration extends React.Component<{}, State> implements IWidgetConfigu
           <option value="">Select a repository</option>
           {repositories.map(repo => <option key={repo.id} value={repo.id}>{repo.name}</option>)}
         </select>
-        <label htmlFor="days">Pull requests closed in the last</label>
+        <label htmlFor="days">Pull requests completed in the last</label>
         <select id="days" value={days} onChange={event => this.update(repositoryId, Number(event.target.value) as LookbackDays)}>
           {LOOKBACK_DAYS.map(day => <option key={day} value={day}>{day} days</option>)}
         </select>

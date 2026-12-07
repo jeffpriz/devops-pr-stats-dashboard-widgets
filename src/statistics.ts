@@ -30,7 +30,7 @@ export function countClosed(prs: Pick<PullRequest, "pullRequestId" | "status" | 
   const seen = new Set<number>();
   for (const pr of prs) {
     const closed = new Date(pr.closedDate).getTime();
-    if ((pr.status === 2 || pr.status === 3) && pr.closedDate &&
+    if (pr.status === 3 && pr.closedDate &&
         Number.isFinite(closed) && closed >= start.getTime() && closed <= end.getTime()) {
       seen.add(pr.pullRequestId);
     }
@@ -45,7 +45,7 @@ export function summarize(prs: PullRequest[], start: Date, end: Date) {
   for (const pr of prs) {
     const created = new Date(pr.creationDate).getTime();
     const closed = new Date(pr.closedDate).getTime();
-    if ((pr.status !== 2 && pr.status !== 3) || seen.has(pr.pullRequestId) ||
+    if (pr.status !== 3 || seen.has(pr.pullRequestId) ||
         !pr.creationDate || !pr.closedDate ||
         !Number.isFinite(created) || !Number.isFinite(closed) ||
         closed < start.getTime() || closed > end.getTime() || closed < created) {
