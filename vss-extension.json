@@ -3,12 +3,35 @@
   "id": "pr-duration-widget",
   "version": "1.0.0",
   "name": "Pull Request Duration Widget",
-  "publisher": "YOUR-PUBLISHER-ID",
+  "publisher": "OneLuckiDev",
   "description": "Show the average duration and count of completed pull requests.",
   "targets": [{ "id": "Microsoft.VisualStudio.Services" }],
   "categories": ["Azure Repos", "Azure Boards"],
+  "tags": [
+        "Pull Request",
+        "approval",
+        "report",
+        "Dashboard",
+        "Widget"
+    ],
   "scopes": ["vso.code"],
   "files": [{ "path": "dist", "addressable": true }],
+  "links": {
+      "support": {
+          "uri": "https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets/issues"
+      },
+      "repository": {
+          "uri": "https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets"
+      }
+  },
+  "repository": {
+      "type": "git",
+      "uri": "https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets"
+  },
+  "branding": {
+      "color": "rgb(27,160,225)",
+      "theme": "dark"
+  },
   "contributions": [
     {
       "id": "pr-duration",
