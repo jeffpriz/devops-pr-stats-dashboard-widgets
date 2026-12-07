@@ -7,6 +7,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         widget: resolve("widget.html"),
+        countWidget: resolve("count-widget.html"),
         configuration: resolve("configuration.html")
       }
     }

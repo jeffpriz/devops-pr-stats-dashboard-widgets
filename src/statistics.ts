@@ -26,6 +26,18 @@ export interface PullRequest {
   closedDate: Date | string;
 }
 
+export function countClosed(prs: Pick<PullRequest, "pullRequestId" | "status" | "closedDate">[], start: Date, end: Date): number {
+  const seen = new Set<number>();
+  for (const pr of prs) {
+    const closed = new Date(pr.closedDate).getTime();
+    if ((pr.status === 2 || pr.status === 3) && pr.closedDate &&
+        Number.isFinite(closed) && closed >= start.getTime() && closed <= end.getTime()) {
+      seen.add(pr.pullRequestId);
+    }
+  }
+  return seen.size;
+}
+
 export function summarize(prs: PullRequest[], start: Date, end: Date) {
   const seen = new Set<number>();
   let total = 0;

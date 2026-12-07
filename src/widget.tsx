@@ -1,11 +1,10 @@
 import * as React from "react";
-import * as ReactDOM from "react-dom";
 import * as SDK from "azure-devops-extension-sdk";
 import { IConfigurableWidget, WidgetSettings, WidgetStatus, WidgetStatusHelper } from "azure-devops-extension-api/Dashboard";
 import { GitPullRequestSearchCriteria, PullRequestStatus, PullRequestTimeRangeType } from "azure-devops-extension-api/Git";
 import { Spinner } from "azure-devops-ui/Spinner";
 import { gitClient, projectId } from "./azure";
-import { fetchPages, parseSettings, summarize } from "./statistics";
+import { countClosed, fetchPages, parseSettings, summarize } from "./statistics";
 import "azure-devops-ui/Core/core.css";
 import "./style.css";
 
@@ -17,12 +16,16 @@ interface State {
   days?: number;
 }
 
-class Widget extends React.Component<{}, State> implements IConfigurableWidget {
-  state: State = { title: "Pull Request Duration", loading: false };
+interface Props {
+  kind: "duration" | "count";
+}
+
+export class Widget extends React.Component<Props, State> implements IConfigurableWidget {
+  state: State = { title: this.props.kind === "count" ? "Closed Pull Requests" : "Pull Request Duration", loading: false };
   private request = 0;
 
   componentDidMount() {
-    SDK.init().then(() => SDK.register("pr-duration", this));
+    SDK.init().then(() => SDK.register(this.props.kind === "count" ? "pr-closed-count" : "pr-duration", this));
   }
 
   async preload(): Promise<WidgetStatus> {
@@ -50,7 +53,9 @@ class Widget extends React.Component<{}, State> implements IConfigurableWidget {
       } as GitPullRequestSearchCriteria;
       const prs = await fetchPages((skip, top) =>
         gitClient().getPullRequests(config.repositoryId, criteria, project, undefined, skip, top));
-      const result = summarize(prs, start, end);
+      const result = this.props.kind === "count"
+        ? { count: countClosed(prs, start, end), averageMilliseconds: undefined }
+        : summarize(prs, start, end);
       if (request === this.request) {
         this.setState({ ...result, days: config.days, loading: false });
       }
@@ -71,7 +76,10 @@ class Widget extends React.Component<{}, State> implements IConfigurableWidget {
     return <main className="widget">
       <h2>{title}</h2>
       {loading ? <Spinner label="Loading pull requests" /> : count !== undefined &&
-        (count === 0 ? <p>No pull requests closed in the last {days} days.</p> :
+        (this.props.kind === "count" ? <>
+          <div className="average">{count}</div>
+          <p>PR{count === 1 ? "" : "s"} closed in the last {days} days</p>
+        </> : count === 0 ? <p>No pull requests closed in the last {days} days.</p> :
           <>
             <div className="average">{((averageMilliseconds || 0) / 3600000).toFixed(1)} hours</div>
             <p>Average for {count} PR{count === 1 ? "" : "s"} closed in the last {days} days</p>
@@ -80,5 +88,3 @@ class Widget extends React.Component<{}, State> implements IConfigurableWidget {
     </main>;
   }
 }
-
-ReactDOM.render(<Widget />, document.getElementById("root"));
