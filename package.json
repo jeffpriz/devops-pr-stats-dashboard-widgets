@@ -1,18 +1,21 @@
 {
   "name": "devops-pr-stats-dashboard-widgets",
   "version": "1.0.0",
-  "description": "This repo will hold definition of an Azure DevOps extension that contains Azure DevOps dashboard widgets that display statistics for Azure Repos",
-  "main": "index.js",
+  "description": "Azure DevOps dashboard widget for pull request duration",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc --noEmit && vite build",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "package": "npm run build && tfx extension create --manifest-globs vss-extension.json --output-path dist"
   },
   "repository": {
     "type": "git",
-    "url": "http://localhost:26831/jeffpriz/devops-pr-stats-dashboard-widgets"
+    "url": "https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "GPL-3.0-or-later",
   "dependencies": {
     "azure-devops-extension-api": "5.281.0",
     "azure-devops-extension-sdk": "4.2.0",

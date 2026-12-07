@@ -1,0 +1,57 @@
+export const LOOKBACK_DAYS = [7, 30, 60, 90, 365] as const;
+export type LookbackDays = typeof LOOKBACK_DAYS[number];
+
+export interface Settings {
+  repositoryId: string;
+  days: LookbackDays;
+}
+
+export function parseSettings(data?: string): Settings | undefined {
+  try {
+    const value = JSON.parse(data || "null");
+    if (value && typeof value.repositoryId === "string" && value.repositoryId.trim() &&
+        LOOKBACK_DAYS.includes(value.days)) {
+      return { repositoryId: value.repositoryId, days: value.days };
+    }
+  } catch {
+    // Invalid settings are treated as unconfigured.
+  }
+  return undefined;
+}
+
+export interface PullRequest {
+  pullRequestId: number;
+  status: number;
+  creationDate: Date | string;
+  closedDate: Date | string;
+}
+
+export function summarize(prs: PullRequest[], start: Date, end: Date) {
+  const seen = new Set<number>();
+  let total = 0;
+  let count = 0;
+  for (const pr of prs) {
+    const created = new Date(pr.creationDate).getTime();
+    const closed = new Date(pr.closedDate).getTime();
+    if ((pr.status !== 2 && pr.status !== 3) || seen.has(pr.pullRequestId) ||
+        !pr.creationDate || !pr.closedDate ||
+        !Number.isFinite(created) || !Number.isFinite(closed) ||
+        closed < start.getTime() || closed > end.getTime() || closed < created) {
+      continue;
+    }
+    seen.add(pr.pullRequestId);
+    total += closed - created;
+    count++;
+  }
+  return { count, averageMilliseconds: count ? total / count : 0 };
+}
+
+export async function fetchPages<T>(fetchPage: (skip: number, top: number) => Promise<T[]>): Promise<T[]> {
+  const pageSize = 100;
+  const results: T[] = [];
+  for (let skip = 0; ; skip += pageSize) {
+    const page = await fetchPage(skip, pageSize);
+    results.push(...page);
+    if (page.length < pageSize) return results;
+  }
+}

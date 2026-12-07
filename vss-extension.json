@@ -1,0 +1,35 @@
+{
+  "manifestVersion": 1,
+  "id": "pr-duration-widget",
+  "version": "1.0.0",
+  "name": "Pull Request Duration Widget",
+  "publisher": "YOUR-PUBLISHER-ID",
+  "description": "Show the average time closed pull requests were open.",
+  "targets": [{ "id": "Microsoft.VisualStudio.Services" }],
+  "categories": ["Azure Repos", "Azure Boards"],
+  "scopes": ["vso.code"],
+  "files": [{ "path": "dist", "addressable": true }],
+  "contributions": [
+    {
+      "id": "pr-duration",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": ["ms.vss-dashboards-web.widget-catalog", ".pr-duration-configuration"],
+      "properties": {
+        "name": "Pull Request Duration",
+        "description": "Average time closed pull requests were open.",
+        "uri": "dist/widget.html",
+        "supportedScopes": ["project_team"],
+        "supportedSizes": [{ "rowSpan": 2, "columnSpan": 2 }]
+      }
+    },
+    {
+      "id": "pr-duration-configuration",
+      "type": "ms.vss-dashboards-web.widget-configuration",
+      "targets": ["ms.vss-dashboards-web.widget-configuration"],
+      "properties": {
+        "name": "Pull Request Duration Configuration",
+        "uri": "dist/configuration.html"
+      }
+    }
+  ]
+}

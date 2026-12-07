@@ -1,0 +1,43 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { fetchPages, parseSettings, summarize } from "../src/statistics.ts";
+
+test("validates saved settings and supported periods", () => {
+  for (const days of [7, 30, 60, 90, 365]) {
+    assert.deepEqual(parseSettings(JSON.stringify({ repositoryId: "repo", days })), { repositoryId: "repo", days });
+  }
+  for (const data of ["", "{", "null", '{"repositoryId":"","days":30}', '{"repositoryId":"repo","days":14}']) {
+    assert.equal(parseSettings(data), undefined);
+  }
+});
+
+test("averages completed and abandoned PRs closed in the window, including older creations", () => {
+  const start = new Date("2026-01-10T00:00:00Z");
+  const end = new Date("2026-01-17T00:00:00Z");
+  const prs = [
+    { pullRequestId: 1, status: 3, creationDate: "2026-01-01T00:00:00Z", closedDate: "2026-01-10T00:00:00Z" },
+    { pullRequestId: 2, status: 2, creationDate: "2026-01-16T00:00:00Z", closedDate: "2026-01-17T00:00:00Z" },
+    { pullRequestId: 3, status: 1, creationDate: "2026-01-10", closedDate: "2026-01-11" },
+    { pullRequestId: 4, status: 3, creationDate: "2026-01-01", closedDate: "2026-01-09" },
+    { pullRequestId: 5, status: 3, creationDate: "2026-01-01", closedDate: "2026-01-18" },
+    { pullRequestId: 6, status: 3, creationDate: "invalid", closedDate: "2026-01-11" },
+    { pullRequestId: 7, status: 3, creationDate: "2026-01-12", closedDate: "2026-01-11" },
+    { pullRequestId: 8, status: 3, creationDate: null, closedDate: "2026-01-11" }
+  ];
+  assert.deepEqual(summarize([...prs, prs[0]], start, end), { count: 2, averageMilliseconds: 5 * 86400000 });
+  assert.deepEqual(summarize([], start, end), { count: 0, averageMilliseconds: 0 });
+});
+
+test("retrieves every page, including a full final page", async () => {
+  const calls = [];
+  const result = await fetchPages(async (skip, top) => {
+    calls.push([skip, top]);
+    return Array.from({ length: skip < 200 ? 100 : 0 }, (_, i) => skip + i);
+  });
+  assert.equal(result.length, 200);
+  assert.deepEqual(calls, [[0, 100], [100, 100], [200, 100]]);
+});
+
+test("propagates page failures", async () => {
+  await assert.rejects(fetchPages(async () => { throw new Error("unavailable"); }), /unavailable/);
+});

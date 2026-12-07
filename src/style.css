@@ -1,0 +1,35 @@
+body {
+  margin: 0;
+  color: var(--text-primary-color, #242424);
+  background: var(--background-color, #fff);
+  font-family: "Segoe UI", sans-serif;
+}
+
+.widget, .configuration {
+  padding: 16px;
+}
+
+h2 {
+  font-size: 16px;
+  margin: 0 0 20px;
+}
+
+.average {
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.note {
+  font-size: 12px;
+}
+
+.configuration label, .configuration select {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.configuration select {
+  width: 100%;
+  margin-bottom: 20px;
+  padding: 6px;
+}
