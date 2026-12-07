@@ -1,1 +1,72 @@
-
+{
+  "manifestVersion": 1,
+  "id": "pr-duration-widget-test",
+  "version": "1.0.0",
+  "name": "Pull Request Duration Widget - Test",
+  "publisher": "OneLuckiDev",
+  "description": "Show the average duration and count of completed pull requests.",
+  "public": false,
+  "targets": [{ "id": "Microsoft.VisualStudio.Services" }],
+  "categories": ["Azure Repos", "Azure Boards"],
+  
+  "tags": [
+        "Pull Request",
+        "approval",
+        "report",
+        "Dashboard",
+        "Widget"
+    ],
+  "scopes": ["vso.code"],
+  "files": [{ "path": "dist", "addressable": true }],
+  "links": {
+      "support": {
+          "uri": "https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets/issues"
+      },
+      "repository": {
+          "uri": "https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets"
+      }
+  },
+  "repository": {
+      "type": "git",
+      "uri": "https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets"
+  },
+  "branding": {
+      "color": "rgb(27,160,225)",
+      "theme": "dark"
+  },
+  "contributions": [
+    {
+      "id": "pr-duration",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": ["ms.vss-dashboards-web.widget-catalog", ".pr-duration-configuration"],
+      "properties": {
+        "name": "Pull Request Duration",
+        "description": "Average time completed pull requests were open.",
+        "uri": "dist/widget.html",
+        "supportedScopes": ["project_team"],
+        "supportedSizes": [{ "rowSpan": 2, "columnSpan": 2 }]
+      }
+    },
+    {
+      "id": "pr-closed-count",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": ["ms.vss-dashboards-web.widget-catalog", ".pr-duration-configuration"],
+      "properties": {
+        "name": "Closed Pull Requests",
+        "description": "Total pull requests completed in the selected timeframe.",
+        "uri": "dist/count-widget.html",
+        "supportedScopes": ["project_team"],
+        "supportedSizes": [{ "rowSpan": 2, "columnSpan": 2 }]
+      }
+    },
+    {
+      "id": "pr-duration-configuration",
+      "type": "ms.vss-dashboards-web.widget-configuration",
+      "targets": ["ms.vss-dashboards-web.widget-configuration"],
+      "properties": {
+        "name": "Pull Request Duration Configuration",
+        "uri": "dist/configuration.html"
+      }
+    }
+  ]
+}
