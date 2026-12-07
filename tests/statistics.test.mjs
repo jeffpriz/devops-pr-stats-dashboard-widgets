@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fetchPages, parseSettings, summarize } from "../src/statistics.ts";
+import { countClosed, fetchPages, parseSettings, summarize } from "../src/statistics.ts";
 
 test("validates saved settings and supported periods", () => {
   for (const days of [7, 30, 60, 90, 365]) {
@@ -26,6 +26,23 @@ test("averages completed and abandoned PRs closed in the window, including older
   ];
   assert.deepEqual(summarize([...prs, prs[0]], start, end), { count: 2, averageMilliseconds: 5 * 86400000 });
   assert.deepEqual(summarize([], start, end), { count: 0, averageMilliseconds: 0 });
+});
+
+test("counts distinct completed and abandoned PRs by closed date only", () => {
+  const start = new Date("2026-01-10T00:00:00Z");
+  const end = new Date("2026-01-17T00:00:00Z");
+  const prs = [
+    { pullRequestId: 1, status: 3, closedDate: start },
+    { pullRequestId: 2, status: 2, closedDate: end },
+    { pullRequestId: 3, status: 1, closedDate: "2026-01-11" },
+    { pullRequestId: 4, status: 3, closedDate: "2026-01-09T23:59:59Z" },
+    { pullRequestId: 5, status: 2, closedDate: "2026-01-17T00:00:01Z" },
+    { pullRequestId: 6, status: 3, closedDate: null },
+    { pullRequestId: 7, status: 3, closedDate: "invalid" },
+    { pullRequestId: 8, status: 2, closedDate: "2026-01-12", creationDate: null }
+  ];
+  assert.equal(countClosed([...prs, prs[0]], start, end), 3);
+  assert.equal(countClosed([], start, end), 0);
 });
 
 test("retrieves every page, including a full final page", async () => {

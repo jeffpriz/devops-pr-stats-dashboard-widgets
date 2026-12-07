@@ -1,7 +1,8 @@
-# Pull Request Duration Widget
+# Pull Request Dashboard Widgets
 
-An Azure DevOps Services dashboard widget showing the average time pull requests
-were open for a repository in the current project.
+Azure DevOps Services dashboard widgets showing the average time pull requests
+were open and the number of pull requests closed for a repository in the current
+project.
 
 ## Build and install
 
@@ -24,16 +25,19 @@ version in `vss-extension.json` before uploading a new release. The extension
 requests read access to code (`vso.code`); users also need permission to read
 the selected repository.
 
-Add **Pull Request Duration** to a project team dashboard, configure the
-repository and lookback period, and save. The widget refreshes when the
-dashboard loads and when its configuration changes.
+Add **Pull Request Duration** or **Closed Pull Requests** to a project team
+dashboard, configure the repository and lookback period, and save. Each widget
+has its own settings and refreshes when the dashboard loads and when its
+configuration changes.
 
-## Metric
+## Metrics
 
-The widget includes completed and abandoned pull requests whose **closed date**
-falls within the selected rolling 7, 30, 60, 90, or 365 days. It averages
-`closedDate - creationDate` across those pull requests, including PRs created
-before the lookback window. It shows an empty state when none qualify.
+Both widgets include completed and abandoned pull requests whose **closed date**
+falls within the selected rolling 7, 30, 60, 90, or 365 days, including PRs
+created before the lookback window. **Closed Pull Requests** shows the total,
+including zero when none qualify. **Pull Request Duration** averages
+`closedDate - creationDate` across those pull requests and shows an empty state
+when none qualify.
 
 The Git API exposes the current draft flag but not a reliable history of draft
 transitions. Consequently the duration **includes draft time**, including for
