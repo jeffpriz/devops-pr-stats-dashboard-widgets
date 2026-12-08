@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "id": "pr-duration-widget-test",
+  "id": "pr-duration-widget-test-internal",
   "version": "1.0.1",
   "name": "Pull Request Duration Widget - Test",
   "publisher": "OneLuckiDev",
