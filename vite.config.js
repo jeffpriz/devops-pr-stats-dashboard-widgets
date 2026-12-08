@@ -8,6 +8,7 @@ export default defineConfig({
       input: {
         widget: resolve("widget.html"),
         countWidget: resolve("count-widget.html"),
+        trendWidget: resolve("trend-widget.html"),
         configuration: resolve("configuration.html")
       }
     }

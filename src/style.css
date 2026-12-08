@@ -65,3 +65,29 @@ h2 {
   margin-bottom: 20px;
   padding: 6px;
 }
+
+html, body, #root {
+  height: 100%;
+}
+
+.trend-widget {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.trend-chart {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.trend-chart svg {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  font-size: 15px;
+  fill: currentColor;
+}
