@@ -78,8 +78,8 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
   render() {
     const { title, repositoryName, loading, count, averageMilliseconds, days } = this.state;
     return <main className="widget">
-      <h2 className={repositoryName ? "widget-title" : undefined}>{title}</h2>
-      {repositoryName && <p className="repository-name">{repositoryName}</p>}
+      <h2 className={repositoryName ? "widget-title" : undefined} title={title}>{title}</h2>
+      {repositoryName && <p className="repository-name" title={repositoryName}>{repositoryName}</p>}
       {loading ? <Spinner label="Loading pull requests" /> : count !== undefined &&
         (this.props.kind === "count" ? <>
           <div className="average">{count}</div>

@@ -14,3 +14,14 @@ test("both dashboard widgets target the shared repository and timeframe configur
   }
   assert.equal(widgets[1].properties.uri, "dist/count-widget.html");
 });
+
+test("both widgets support a 2 by 1 size in both manifests", async () => {
+  for (const file of ["vss-extension.json", "vss-extension-private.json"]) {
+    const manifest = JSON.parse(await readFile(new URL(`../${file}`, import.meta.url), "utf8"));
+    const widgets = manifest.contributions.filter(contribution => contribution.type === "ms.vss-dashboards-web.widget");
+    assert.deepEqual(widgets.map(widget => widget.id), ["pr-duration", "pr-closed-count"]);
+    for (const widget of widgets) {
+      assert.deepEqual(widget.properties.supportedSizes, [{ rowSpan: 1, columnSpan: 2 }]);
+    }
+  }
+});

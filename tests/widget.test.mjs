@@ -62,7 +62,7 @@ test("both widgets display the current repository name below the title", async (
     const widget = createWidget(kind, client);
     assert.equal(await widget.load(settings("repo-id")), "success");
     const html = renderToStaticMarkup(widget.render());
-    assert.match(html, /<h2 class="widget-title">Custom title<\/h2><p class="repository-name">Repository &amp; name<\/p>/);
+    assert.match(html, /<h2 class="widget-title" title="Custom title">Custom title<\/h2><p class="repository-name" title="Repository &amp; name">Repository &amp; name<\/p>/);
     assert.match(html, kind === "count" ? />0<\/div>/ : /No pull requests completed/);
     assert.deepEqual(calls, [["repo-id", "project"]]);
   }

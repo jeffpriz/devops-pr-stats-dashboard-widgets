@@ -58,7 +58,7 @@
         "uri": "dist/widget.html",
         "icon": "asset://static/barIcon.png",
         "supportedScopes": ["project_team"],
-        "supportedSizes": [{ "rowSpan": 2, "columnSpan": 2 }],
+        "supportedSizes": [{ "rowSpan": 1, "columnSpan": 2 }],
         "catalogIconUrl": "img/pr-duration-catalog.png",
         "previewImageUrl": "img/pr-duration-preview.png"
       }
@@ -73,7 +73,7 @@
         "uri": "dist/count-widget.html",
         "icon": "asset://static/barIcon.png",
         "supportedScopes": ["project_team"],
-        "supportedSizes": [{ "rowSpan": 2, "columnSpan": 2 }],
+        "supportedSizes": [{ "rowSpan": 1, "columnSpan": 2 }],
         "catalogIconUrl": "img/pr-closed-count-catalog.png",
         "previewImageUrl": "img/pr-closed-count-preview.png"
       }
