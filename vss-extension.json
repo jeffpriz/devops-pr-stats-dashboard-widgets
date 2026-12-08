@@ -6,6 +6,17 @@
   "publisher": "OneLuckiDev",
   "description": "Show the average duration and count of completed pull requests.",
   "targets": [{ "id": "Microsoft.VisualStudio.Services" }],
+  "icons": {
+      "default": "logo.png"
+   },
+  "content": {
+      "details": {
+          "path": "overview.md"
+      },
+      "license": {
+          "path": "LICENSE"
+      }
+    },
   "categories": ["Azure Repos", "Azure Boards"],
   "tags": [
         "Pull Request",
@@ -15,7 +26,9 @@
         "Widget"
     ],
   "scopes": ["vso.code"],
-  "files": [{ "path": "dist", "addressable": true }],
+  "files": [
+      { "path": "dist", "addressable": true }
+  ],
   "links": {
       "support": {
           "uri": "https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets/issues"
@@ -41,6 +54,7 @@
         "name": "Pull Request Duration",
         "description": "Average time completed pull requests were open.",
         "uri": "dist/widget.html",
+        "icon": "asset://static/barIcon.png",
         "supportedScopes": ["project_team"],
         "supportedSizes": [{ "rowSpan": 2, "columnSpan": 2 }]
       }
@@ -53,6 +67,7 @@
         "name": "Closed Pull Requests",
         "description": "Total pull requests completed in the selected timeframe.",
         "uri": "dist/count-widget.html",
+        "icon": "asset://static/barIcon.png",
         "supportedScopes": ["project_team"],
         "supportedSizes": [{ "rowSpan": 2, "columnSpan": 2 }]
       }
