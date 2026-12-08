@@ -30,7 +30,7 @@ builds the VSIX using `vss-extension.json`. Download the `extension-vsix`
 artifact from a successful workflow run. CI does not publish the extension;
 the package uses the publisher specified in the manifest.
 
-Add **Pull Request Duration** or **Closed Pull Requests** to a project team
+Add **Average Pull Request Duration** or **Closed Pull Requests** to a project team
 dashboard, configure the repository and lookback period, and save. Each widget
 has its own settings and refreshes when the dashboard loads and when its
 configuration changes.
@@ -41,9 +41,10 @@ Both widgets include only completed pull requests whose **closed date**
 falls within the selected rolling 7, 30, 60, 90, or 365 days, including PRs
 created before the lookback window. Abandoned pull requests are excluded.
 **Closed Pull Requests** shows the total,
-including zero when none qualify. **Pull Request Duration** averages
-`closedDate - creationDate` across those pull requests and shows an empty state
-when none qualify.
+including zero when none qualify. **Average Pull Request Duration** averages
+`closedDate - creationDate` across those pull requests, displays the result in
+days, hours, minutes, and seconds rounded to the nearest second, and shows an
+empty state when none qualify.
 
 The Git API exposes the current draft flag but not a reliable history of draft
 transitions. Consequently the duration **includes draft time**; it is not a

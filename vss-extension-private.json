@@ -53,7 +53,7 @@
       "type": "ms.vss-dashboards-web.widget",
       "targets": ["ms.vss-dashboards-web.widget-catalog", ".pr-duration-configuration"],
       "properties": {
-        "name": "Pull Request Duration",
+        "name": "Average Pull Request Duration",
         "description": "Average time completed pull requests were open.",
         "uri": "dist/widget.html",
         "icon": "asset://static/barIcon.png",

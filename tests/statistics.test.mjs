@@ -1,6 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countClosed, fetchPages, parseSettings, summarize } from "../src/statistics.ts";
+import { countClosed, fetchPages, formatDuration, parseSettings, summarize } from "../src/statistics.ts";
+
+test("formats durations as days, hours, minutes and rounded seconds", () => {
+  assert.equal(formatDuration(0), "0 Days 0 Hours 0 Minutes 00 Seconds");
+  assert.equal(formatDuration(90061000), "1 Days 1 Hours 1 Minutes 01 Seconds");
+  assert.equal(formatDuration(2 * 86400000 + 23 * 3600000 + 59 * 60000 + 59500),
+    "3 Days 0 Hours 0 Minutes 00 Seconds");
+  assert.equal(formatDuration(599499), "0 Days 0 Hours 9 Minutes 59 Seconds");
+  assert.equal(formatDuration(123 * 86400000), "123 Days 0 Hours 0 Minutes 00 Seconds");
+});
 
 test("validates saved settings and supported periods", () => {
   for (const days of [7, 30, 60, 90, 365]) {
