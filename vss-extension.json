@@ -5,6 +5,7 @@
   "name": "Pull Request Duration Widget",
   "publisher": "OneLuckiDev",
   "description": "Show the average duration and count of completed pull requests.",
+  "public": true,
   "targets": [{ "id": "Microsoft.VisualStudio.Services" }],
   "icons": {
       "default": "logo.png"
