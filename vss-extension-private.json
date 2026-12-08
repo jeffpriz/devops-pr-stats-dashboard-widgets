@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "id": "pr-duration-widget-test",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Pull Request Duration Widget - Test",
   "publisher": "OneLuckiDev",
   "description": "Show the average duration and count of completed pull requests.",
