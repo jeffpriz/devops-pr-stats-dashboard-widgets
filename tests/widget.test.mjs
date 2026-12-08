@@ -105,3 +105,34 @@ test("reload clears stale names and ignores older repository responses", async (
   assert.equal(await widget.reload({ name: "Unconfigured" }), "unconfigured");
   assert.doesNotMatch(renderToStaticMarkup(widget.render()), /repository-name/);
 });
+
+test("trend widget renders completed PRs and refreshes its chart", async () => {
+  let prs = [
+    { pullRequestId: 1, status: 3, closedDate: new Date() },
+    { pullRequestId: 2, status: 2, closedDate: new Date() }
+  ];
+  const calls = [];
+  const client = {
+    getRepository: async () => ({ name: "Repository" }),
+    getPullRequests: async (id, criteria, project, unused, skip, top) => {
+      calls.push({ id, criteria, project, skip, top });
+      return prs;
+    }
+  };
+  const widget = createWidget("trend", client);
+  assert.equal(await widget.load(settings("repo-id")), "success");
+  let html = renderToStaticMarkup(widget.render());
+  assert.match(html, /Repository/);
+  assert.match(html, /aria-label="Completed pull requests by close date over the last 30 days"/);
+  assert.match(html, /: 1 completed PRs/);
+  assert.equal((html.match(/<title>/g) || []).length, 4);
+  assert.equal(calls[0].criteria.status, 3);
+  assert.equal(calls[0].criteria.queryTimeRangeType, 1);
+  assert.equal(calls[0].project, "project");
+  prs = [];
+  assert.equal(await widget.reload(settings("repo-id")), "success");
+  html = renderToStaticMarkup(widget.render());
+  assert.doesNotMatch(html, /: 1 completed PRs/);
+  assert.equal(await widget.reload({ name: "Unconfigured" }), "unconfigured");
+  assert.doesNotMatch(renderToStaticMarkup(widget.render()), /<svg/);
+});

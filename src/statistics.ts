@@ -38,6 +38,33 @@ export function countClosed(prs: Pick<PullRequest, "pullRequestId" | "status" | 
   return seen.size;
 }
 
+export function closedTrend(prs: Pick<PullRequest, "pullRequestId" | "status" | "closedDate">[], end: Date, days: LookbackDays) {
+  const day = 24 * 60 * 60 * 1000;
+  const bucketCount = days <= 60 ? Math.floor(days / 7) : Math.ceil(days / 14);
+  const start = end.getTime() - days * day;
+  const baseDays = Math.floor(days / bucketCount);
+  const extraDays = days % bucketCount;
+  let boundary = start;
+  const buckets = Array.from({ length: bucketCount }, (_, index) => {
+    const bucketStart = boundary;
+    boundary += (baseDays + (index < extraDays ? 1 : 0)) * day;
+    return { start: new Date(bucketStart), end: new Date(boundary), count: 0 };
+  });
+  const seen = new Set<number>();
+  for (const pr of prs) {
+    const closed = new Date(pr.closedDate).getTime();
+    if (pr.status !== 3 || !pr.closedDate || !Number.isFinite(closed) ||
+        closed < start || closed > end.getTime() || seen.has(pr.pullRequestId)) continue;
+    const bucket = buckets.find((item, index) =>
+      closed >= item.start.getTime() && (closed < item.end.getTime() || index === buckets.length - 1));
+    if (bucket) {
+      bucket.count++;
+      seen.add(pr.pullRequestId);
+    }
+  }
+  return buckets;
+}
+
 export function summarize(prs: PullRequest[], start: Date, end: Date) {
   const seen = new Set<number>();
   let total = 0;

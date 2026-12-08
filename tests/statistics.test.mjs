@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countClosed, fetchPages, formatDuration, parseSettings, summarize } from "../src/statistics.ts";
+import { closedTrend, countClosed, fetchPages, formatDuration, parseSettings, summarize } from "../src/statistics.ts";
 
 test("formats durations as days, hours, minutes and rounded seconds", () => {
   assert.equal(formatDuration(0), "0 Days 0 Hours 0 Minutes 00 Seconds");
@@ -56,6 +56,39 @@ test("counts distinct completed PRs by closed date only", () => {
   assert.equal(countClosed([...prs, prs[0]], start, end), 3);
   assert.equal(countClosed([], start, end), 0);
   assert.equal(countClosed([prs[8]], start, end), 0);
+});
+
+test("trend buckets cover each supported window in segments of 7 to 14 days", () => {
+  const end = new Date("2026-12-08T12:00:00Z");
+  for (const days of [7, 30, 60, 90, 365]) {
+    const buckets = closedTrend([], end, days);
+    assert.equal(buckets[0].start.getTime(), end.getTime() - days * 86400000);
+    assert.equal(buckets.at(-1).end.getTime(), end.getTime());
+    for (const [index, bucket] of buckets.entries()) {
+      const duration = (bucket.end - bucket.start) / 86400000;
+      assert.ok(duration >= 7 && duration <= 14);
+      assert.equal(bucket.count, 0);
+      if (index) assert.equal(bucket.start.getTime(), buckets[index - 1].end.getTime());
+    }
+  }
+});
+
+test("trend counts completed PRs once at window and bucket boundaries", () => {
+  const end = new Date("2026-12-08T12:00:00Z");
+  const empty = closedTrend([], end, 30);
+  const start = empty[0].start;
+  const boundary = empty[0].end;
+  const prs = [
+    { pullRequestId: 1, status: 3, closedDate: start },
+    { pullRequestId: 2, status: 3, closedDate: boundary },
+    { pullRequestId: 3, status: 3, closedDate: end },
+    { pullRequestId: 4, status: 3, closedDate: new Date(start.getTime() - 1) },
+    { pullRequestId: 5, status: 3, closedDate: new Date(end.getTime() + 1) },
+    { pullRequestId: 6, status: 2, closedDate: boundary },
+    { pullRequestId: 7, status: 3, closedDate: null },
+    { pullRequestId: 8, status: 3, closedDate: "invalid" }
+  ];
+  assert.deepEqual(closedTrend([...prs, prs[1]], end, 30).map(bucket => bucket.count), [1, 1, 0, 1]);
 });
 
 test("retrieves every page, including a full final page", async () => {

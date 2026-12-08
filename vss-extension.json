@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "name": "Pull Request Duration Widget",
   "publisher": "OneLuckiDev",
-  "description": "Show the average duration and count of completed pull requests.",
+  "description": "Show the average duration, count, and trend of completed pull requests.",
   "public": true,
   "targets": [{ "id": "Microsoft.VisualStudio.Services" }],
   "icons": {
@@ -87,6 +87,37 @@
           { "rowSpan": 2, "columnSpan": 2 },
           { "rowSpan": 2, "columnSpan": 3 },
           { "rowSpan": 2, "columnSpan": 4 }
+        ],
+        "catalogIconUrl": "img/pr-closed-count-catalog.png",
+        "previewImageUrl": "img/pr-closed-count-preview.png"
+      }
+    },
+    {
+      "id": "pr-closed-trend",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": ["ms.vss-dashboards-web.widget-catalog", ".pr-duration-configuration"],
+      "properties": {
+        "name": "Closed Pull Request Trend",
+        "description": "Trend of completed pull requests by close date.",
+        "uri": "dist/trend-widget.html",
+        "icon": "asset://static/barIcon.png",
+        "supportedScopes": ["project_team"],
+        "supportedSizes": [
+          { "rowSpan": 2, "columnSpan": 4 },
+          { "rowSpan": 2, "columnSpan": 5 },
+          { "rowSpan": 2, "columnSpan": 6 },
+          { "rowSpan": 2, "columnSpan": 7 },
+          { "rowSpan": 2, "columnSpan": 8 },
+          { "rowSpan": 3, "columnSpan": 4 },
+          { "rowSpan": 3, "columnSpan": 5 },
+          { "rowSpan": 3, "columnSpan": 6 },
+          { "rowSpan": 3, "columnSpan": 7 },
+          { "rowSpan": 3, "columnSpan": 8 },
+          { "rowSpan": 4, "columnSpan": 4 },
+          { "rowSpan": 4, "columnSpan": 5 },
+          { "rowSpan": 4, "columnSpan": 6 },
+          { "rowSpan": 4, "columnSpan": 7 },
+          { "rowSpan": 4, "columnSpan": 8 }
         ],
         "catalogIconUrl": "img/pr-closed-count-catalog.png",
         "previewImageUrl": "img/pr-closed-count-preview.png"
