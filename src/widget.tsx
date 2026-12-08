@@ -118,7 +118,7 @@ function TrendChart({ buckets, days }: { buckets: ReturnType<typeof closedTrend>
             <title>{`${bucket.start.toISOString()} – ${bucket.end.toISOString()}: ${bucket.count} completed PRs`}</title>
           </rect>
           <rect x={x + width * 0.1} y={210 - height} width={width * 0.8} height={height} fill="#0078d4" pointerEvents="none" />
-          {index % labelStep === 0 && <text x={x} y="235" textAnchor={x > 690 ? "end" : "start"}>{bucket.start.toISOString().slice(0, 10)}</text>}
+          {index % labelStep === 0 && <text x={Math.min(x, 690)} y="235">{bucket.start.toISOString().slice(0, 10)}</text>}
         </g>;
       })}
     </svg>
