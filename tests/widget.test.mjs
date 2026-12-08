@@ -68,6 +68,24 @@ test("both widgets display the current repository name below the title", async (
   }
 });
 
+test("duration widget displays the average and updates its legacy default title", async () => {
+  const closed = new Date();
+  const client = {
+    getRepository: async () => ({ name: "Repository" }),
+    getPullRequests: async () => [
+      { pullRequestId: 1, status: 3, creationDate: new Date(closed.getTime() - 90061000), closedDate: closed },
+      { pullRequestId: 2, status: 3, creationDate: new Date(closed.getTime() - 90063000), closedDate: closed }
+    ]
+  };
+  const widget = createWidget("duration", client);
+  assert.match(renderToStaticMarkup(widget.render()), /Average Pull Request Duration/);
+  assert.equal(await widget.load({ ...settings("repo-id"), name: "Pull Request Duration" }), "success");
+  const html = renderToStaticMarkup(widget.render());
+  assert.match(html, /title="Average Pull Request Duration">Average Pull Request Duration<\/h2>/);
+  assert.match(html, />1 Days 1 Hours 1 Minutes 02 Seconds<\/div>/);
+  assert.match(html, /Average for 2 PRs/);
+});
+
 test("reload clears stale names and ignores older repository responses", async () => {
   let resolveOld;
   const client = {

@@ -6,6 +6,7 @@ test("both dashboard widgets target the shared repository and timeframe configur
   const manifest = JSON.parse(await readFile(new URL("../vss-extension.json", import.meta.url), "utf8"));
   const widgets = manifest.contributions.filter(contribution => contribution.type === "ms.vss-dashboards-web.widget");
   assert.deepEqual(widgets.map(widget => widget.id), ["pr-duration", "pr-closed-count"]);
+  assert.equal(widgets[0].properties.name, "Average Pull Request Duration");
   const config = manifest.contributions.find(contribution => contribution.id === "pr-duration-configuration");
   assert.equal(config.type, "ms.vss-dashboards-web.widget-configuration");
   for (const widget of widgets) {

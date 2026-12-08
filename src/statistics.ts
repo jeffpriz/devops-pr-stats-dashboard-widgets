@@ -58,6 +58,15 @@ export function summarize(prs: PullRequest[], start: Date, end: Date) {
   return { count, averageMilliseconds: count ? total / count : 0 };
 }
 
+export function formatDuration(milliseconds: number): string {
+  const totalSeconds = Math.round(milliseconds / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor(totalSeconds / 3600) % 24;
+  const minutes = Math.floor(totalSeconds / 60) % 60;
+  const seconds = totalSeconds % 60;
+  return `${days} Days ${hours} Hours ${minutes} Minutes ${String(seconds).padStart(2, "0")} Seconds`;
+}
+
 export async function fetchPages<T>(fetchPage: (skip: number, top: number) => Promise<T[]>): Promise<T[]> {
   const pageSize = 100;
   const results: T[] = [];

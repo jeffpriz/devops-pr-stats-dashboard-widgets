@@ -4,7 +4,7 @@ import { IConfigurableWidget, WidgetSettings, WidgetStatus, WidgetStatusHelper }
 import { GitPullRequestSearchCriteria, PullRequestStatus, PullRequestTimeRangeType } from "azure-devops-extension-api/Git";
 import { Spinner } from "azure-devops-ui/Spinner";
 import { gitClient, projectId } from "./azure";
-import { countClosed, fetchPages, parseSettings, summarize } from "./statistics";
+import { countClosed, fetchPages, formatDuration, parseSettings, summarize } from "./statistics";
 import "azure-devops-ui/Core/core.css";
 import "./style.css";
 
@@ -22,7 +22,7 @@ interface Props {
 }
 
 export class Widget extends React.Component<Props, State> implements IConfigurableWidget {
-  state: State = { title: this.props.kind === "count" ? "Closed Pull Requests" : "Pull Request Duration", loading: false };
+  state: State = { title: this.props.kind === "count" ? "Closed Pull Requests" : "Average Pull Request Duration", loading: false };
   private request = 0;
 
   componentDidMount() {
@@ -77,8 +77,10 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
 
   render() {
     const { title, repositoryName, loading, count, averageMilliseconds, days } = this.state;
+    const displayTitle = this.props.kind === "duration" && title === "Pull Request Duration"
+      ? "Average Pull Request Duration" : title;
     return <main className="widget">
-      <h2 className={repositoryName ? "widget-title" : undefined} title={title}>{title}</h2>
+      <h2 className={repositoryName ? "widget-title" : undefined} title={displayTitle}>{displayTitle}</h2>
       {repositoryName && <p className="repository-name" title={repositoryName}>{repositoryName}</p>}
       {loading ? <Spinner label="Loading pull requests" /> : count !== undefined &&
         (this.props.kind === "count" ? <>
@@ -86,7 +88,7 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
           <p>PR{count === 1 ? "" : "s"} completed in the last {days} days</p>
         </> : count === 0 ? <p>No pull requests completed in the last {days} days.</p> :
           <>
-            <div className="average">{((averageMilliseconds || 0) / 3600000).toFixed(1)} hours</div>
+            <div className="average duration">{formatDuration(averageMilliseconds || 0)}</div>
             <p>Average for {count} PR{count === 1 ? "" : "s"} completed in the last {days} days</p>
             <p className="note">Includes time in draft.</p>
           </>)}
