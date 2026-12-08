@@ -1,0 +1,89 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { runInThisContext } from "node:vm";
+import * as React from "react";
+import ReactDOMServer from "react-dom/server.js";
+import ts from "typescript";
+import * as statistics from "../src/statistics.ts";
+
+const source = await readFile(new URL("../src/widget.tsx", import.meta.url), "utf8");
+const compiled = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React }
+}).outputText;
+const require = createRequire(import.meta.url);
+const { renderToStaticMarkup } = ReactDOMServer;
+
+function createWidget(kind, client) {
+  const exports = {};
+  const modules = {
+    react: React,
+    "azure-devops-extension-sdk": {},
+    "azure-devops-extension-api/Dashboard": {
+      WidgetStatusHelper: {
+        Success: () => "success",
+        Unconfigured: () => "unconfigured",
+        Failure: () => "failure"
+      }
+    },
+    "azure-devops-extension-api/Git": {
+      PullRequestStatus: { Completed: 3 },
+      PullRequestTimeRangeType: { Closed: 1 }
+    },
+    "azure-devops-ui/Spinner": { Spinner: () => React.createElement("span", null, "Loading") },
+    "./azure": { gitClient: () => client, projectId: async () => "project" },
+    "./statistics": statistics,
+    "azure-devops-ui/Core/core.css": {},
+    "./style.css": {}
+  };
+  runInThisContext(`(function (exports, require) { ${compiled}\n})`)(
+    exports, name => modules[name] ?? require(name)
+  );
+  const widget = new exports.Widget({ kind });
+  widget.setState = update => Object.assign(widget.state, update);
+  return widget;
+}
+
+function settings(repositoryId) {
+  return { name: "Custom title", customSettings: { data: JSON.stringify({ repositoryId, days: 30 }) } };
+}
+
+test("both widgets display the current repository name below the title", async () => {
+  for (const kind of ["count", "duration"]) {
+    const calls = [];
+    const client = {
+      getRepository: async (id, project) => {
+        calls.push([id, project]);
+        return { name: "Repository & name" };
+      },
+      getPullRequests: async () => []
+    };
+    const widget = createWidget(kind, client);
+    assert.equal(await widget.load(settings("repo-id")), "success");
+    const html = renderToStaticMarkup(widget.render());
+    assert.match(html, /<h2 class="widget-title">Custom title<\/h2><p class="repository-name">Repository &amp; name<\/p>/);
+    assert.match(html, kind === "count" ? />0<\/div>/ : /No pull requests completed/);
+    assert.deepEqual(calls, [["repo-id", "project"]]);
+  }
+});
+
+test("reload clears stale names and ignores older repository responses", async () => {
+  let resolveOld;
+  const client = {
+    getRepository: id => id === "old"
+      ? new Promise(resolve => { resolveOld = resolve; })
+      : Promise.resolve({ name: "New repository" }),
+    getPullRequests: async () => []
+  };
+  const widget = createWidget("count", client);
+  const oldLoad = widget.load(settings("old"));
+  await Promise.resolve();
+  assert.equal(await widget.reload(settings("new")), "success");
+  resolveOld({ name: "Old repository" });
+  await oldLoad;
+  assert.match(renderToStaticMarkup(widget.render()), /New repository/);
+  assert.doesNotMatch(renderToStaticMarkup(widget.render()), /Old repository/);
+  assert.equal(await widget.reload({ name: "Unconfigured" }), "unconfigured");
+  assert.doesNotMatch(renderToStaticMarkup(widget.render()), /repository-name/);
+});
