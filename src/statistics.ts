@@ -4,19 +4,44 @@ export type LookbackDays = typeof LOOKBACK_DAYS[number];
 export interface Settings {
   repositoryId: string;
   days: LookbackDays;
+  targetBranches?: string;
 }
 
 export function parseSettings(data?: string): Settings | undefined {
   try {
     const value = JSON.parse(data || "null");
     if (value && typeof value.repositoryId === "string" && value.repositoryId.trim() &&
-        LOOKBACK_DAYS.includes(value.days)) {
-      return { repositoryId: value.repositoryId, days: value.days };
+        LOOKBACK_DAYS.includes(value.days) &&
+        (value.targetBranches === undefined || typeof value.targetBranches === "string")) {
+      return { repositoryId: value.repositoryId, days: value.days,
+        ...(value.targetBranches === undefined ? {} : { targetBranches: value.targetBranches }) };
     }
   } catch {
     // Invalid settings are treated as unconfigured.
   }
   return undefined;
+}
+
+export function filterTargetBranches<T extends { targetRefName?: string }>(prs: T[], targetBranches?: string): T[] {
+  const patterns = (targetBranches || "").split(",").map(pattern => pattern.trim().replace(/^refs\/heads\//, "")).filter(Boolean);
+  if (!patterns.length) return prs;
+  return prs.filter(pr => {
+    if (!pr.targetRefName) return false;
+    const branch = pr.targetRefName.replace(/^refs\/heads\//, "");
+    return patterns.some(pattern => {
+      const parts = pattern.split("*");
+      if (parts.length === 1) return branch === pattern;
+      if (!branch.startsWith(parts[0]) || !branch.endsWith(parts[parts.length - 1])) return false;
+      let position = parts[0].length;
+      const end = branch.length - parts[parts.length - 1].length;
+      for (const part of parts.slice(1, -1)) {
+        const index = branch.indexOf(part, position);
+        if (index < 0 || index + part.length > end) return false;
+        position = index + part.length;
+      }
+      return position <= end;
+    });
+  });
 }
 
 export interface PullRequest {

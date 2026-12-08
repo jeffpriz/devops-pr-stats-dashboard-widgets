@@ -18,7 +18,7 @@ h2 {
   margin: 0 0 20px;
 }
 
-.widget h2, .repository-name {
+.widget h2, .repository-name, .target-branches {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -55,12 +55,13 @@ h2 {
   font-size: 12px;
 }
 
-.configuration label, .configuration select {
+.configuration label, .configuration select, .configuration input {
   display: block;
   margin-bottom: 8px;
 }
 
-.configuration select {
+.configuration select, .configuration input {
+  box-sizing: border-box;
   width: 100%;
   margin-bottom: 20px;
   padding: 6px;

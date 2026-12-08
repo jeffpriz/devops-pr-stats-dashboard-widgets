@@ -136,3 +136,57 @@ test("trend widget renders completed PRs and refreshes its chart", async () => {
   assert.equal(await widget.reload({ name: "Unconfigured" }), "unconfigured");
   assert.doesNotMatch(renderToStaticMarkup(widget.render()), /<svg/);
 });
+
+test("all widgets filter and display target branches, including on reload", async () => {
+  const closed = new Date();
+  const prs = [
+    { pullRequestId: 1, status: 3, creationDate: new Date(closed.getTime() - 86400000), closedDate: closed, targetRefName: "refs/heads/Release/June-1" },
+    { pullRequestId: 2, status: 3, creationDate: new Date(closed.getTime() - 3 * 86400000), closedDate: closed, targetRefName: "refs/heads/Hotfix/June1" }
+  ];
+  const client = {
+    getRepository: async () => ({ name: "Repository" }),
+    getPullRequests: async () => prs
+  };
+  for (const kind of ["count", "duration", "trend"]) {
+    const widget = createWidget(kind, client);
+    const filteredSettings = {
+      name: "Filtered",
+      customSettings: { data: JSON.stringify({ repositoryId: "repo-id", days: 30, targetBranches: " main, Release/* " }) }
+    };
+    assert.equal(await widget.load(filteredSettings), "success");
+    let html = renderToStaticMarkup(widget.render());
+    assert.match(html, /Target branches: main, Release\/\*/);
+    if (kind === "count") assert.equal(widget.state.count, 1);
+    if (kind === "duration") {
+      assert.equal(widget.state.count, 1);
+      assert.equal(widget.state.averageMilliseconds, 86400000);
+    }
+    if (kind === "trend") assert.equal(widget.state.trend.reduce((sum, bucket) => sum + bucket.count, 0), 1);
+    assert.equal(await widget.reload(settings("repo-id")), "success");
+    html = renderToStaticMarkup(widget.render());
+    assert.doesNotMatch(html, /Target branches:/);
+    if (kind === "trend") assert.equal(widget.state.trend.reduce((sum, bucket) => sum + bucket.count, 0), 2);
+    else assert.equal(widget.state.count, 2);
+  }
+});
+
+test("target branch filtering includes matches from later pages", async () => {
+  const closed = new Date();
+  const calls = [];
+  const client = {
+    getRepository: async () => ({ name: "Repository" }),
+    getPullRequests: async (id, criteria, project, unused, skip) => {
+      calls.push(skip);
+      return skip === 0
+        ? Array.from({ length: 100 }, (_, i) => ({ pullRequestId: i, status: 3, closedDate: closed, targetRefName: "refs/heads/other" }))
+        : [{ pullRequestId: 100, status: 3, closedDate: closed, targetRefName: "refs/heads/Release/June-1" }];
+    }
+  };
+  const widget = createWidget("count", client);
+  await widget.load({
+    name: "Filtered",
+    customSettings: { data: JSON.stringify({ repositoryId: "repo-id", days: 30, targetBranches: "Release/*" }) }
+  });
+  assert.deepEqual(calls, [0, 100]);
+  assert.equal(widget.state.count, 1);
+});

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { closedTrend, countClosed, fetchPages, formatDuration, parseSettings, summarize } from "../src/statistics.ts";
+import { closedTrend, countClosed, fetchPages, filterTargetBranches, formatDuration, parseSettings, summarize } from "../src/statistics.ts";
 
 test("formats durations as days, hours, minutes and rounded seconds", () => {
   assert.equal(formatDuration(0), "0 Days 0 Hours 0 Minutes 00 Seconds");
@@ -18,6 +18,33 @@ test("validates saved settings and supported periods", () => {
   for (const data of ["", "{", "null", '{"repositoryId":"","days":30}', '{"repositoryId":"repo","days":14}']) {
     assert.equal(parseSettings(data), undefined);
   }
+  assert.deepEqual(parseSettings('{"repositoryId":"repo","days":30,"targetBranches":"main, Release/*"}'),
+    { repositoryId: "repo", days: 30, targetBranches: "main, Release/*" });
+  assert.equal(parseSettings('{"repositoryId":"repo","days":30,"targetBranches":42}'), undefined);
+});
+
+test("filters target branches by exact names and literal wildcard patterns", () => {
+  const prs = [
+    { targetRefName: "refs/heads/main" },
+    { targetRefName: "refs/heads/develop" },
+    { targetRefName: "refs/heads/Release/June-1" },
+    { targetRefName: "refs/heads/Release/August-2" },
+    { targetRefName: "refs/heads/Hotfix/June1" },
+    { targetRefName: "refs/heads/ReleaseXJune-1" },
+    { targetRefName: "refs/heads/release/June-1" },
+    { targetRefName: "refs/heads/feature/a.b" },
+    { targetRefName: "refs/heads/feature/axb" },
+    {}
+  ];
+  assert.equal(filterTargetBranches(prs).length, prs.length);
+  assert.equal(filterTargetBranches(prs, " , ").length, prs.length);
+  assert.deepEqual(filterTargetBranches(prs, " main, refs/heads/develop, Release/* ").map(pr => pr.targetRefName),
+    prs.slice(0, 4).map(pr => pr.targetRefName));
+  assert.deepEqual(filterTargetBranches(prs, "feature/*.b").map(pr => pr.targetRefName), [prs[7].targetRefName]);
+  assert.equal(filterTargetBranches(prs, "Release/*-1").length, 1);
+  assert.equal(filterTargetBranches(prs, "*").length, prs.length - 1);
+  assert.equal(filterTargetBranches([{ targetRefName: "abc" }], "abc*abc").length, 0);
+  assert.equal(filterTargetBranches([{ targetRefName: "abXXcdYYef" }], "ab*cd*ef").length, 1);
 });
 
 test("averages only completed PRs closed in the window, including older creations", () => {
