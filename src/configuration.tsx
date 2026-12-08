@@ -16,18 +16,19 @@ interface State {
   repositories: GitRepository[];
   repositoryId: string;
   days: LookbackDays;
+  targetBranches: string;
   loading: boolean;
   error?: string;
 }
 
 class Configuration extends React.Component<{}, State> implements IWidgetConfiguration {
-  state: State = { repositories: [], repositoryId: "", days: 30, loading: true };
+  state: State = { repositories: [], repositoryId: "", days: 30, targetBranches: "", loading: true };
   private widgetContext?: IWidgetConfigurationContext;
 
   componentDidMount() {
     SDK.init().then(() => {
       SDK.register("pr-duration-configuration", this);
-      SDK.resize(400, 250);
+      SDK.resize(400, 350);
     });
   }
 
@@ -40,6 +41,7 @@ class Configuration extends React.Component<{}, State> implements IWidgetConfigu
         repositories,
         repositoryId: config?.repositoryId || "",
         days: config?.days || 30,
+        targetBranches: config?.targetBranches || "",
         loading: false
       });
       return WidgetStatusHelper.Success();
@@ -49,40 +51,43 @@ class Configuration extends React.Component<{}, State> implements IWidgetConfigu
     }
   }
 
-  private customSettings(repositoryId: string, days: LookbackDays) {
-    return { data: JSON.stringify({ repositoryId, days }) };
+  private customSettings(repositoryId: string, days: LookbackDays, targetBranches: string) {
+    return { data: JSON.stringify({ repositoryId, days, targetBranches }) };
   }
 
-  private update(repositoryId: string, days: LookbackDays) {
-    this.setState({ repositoryId, days, error: undefined });
+  private update(repositoryId: string, days: LookbackDays, targetBranches: string) {
+    this.setState({ repositoryId, days, targetBranches, error: undefined });
     void this.widgetContext?.notify(
       ConfigurationEvent.ConfigurationChange,
-      ConfigurationEvent.Args(this.customSettings(repositoryId, days))
+      ConfigurationEvent.Args(this.customSettings(repositoryId, days, targetBranches))
     );
   }
 
   async onSave(): Promise<SaveStatus> {
-    const { repositoryId, days, repositories } = this.state;
+    const { repositoryId, days, targetBranches, repositories } = this.state;
     if (!repositories.some(repo => repo.id === repositoryId)) {
       this.setState({ error: "Select a repository." });
       return WidgetConfigurationSave.Invalid();
     }
-    return WidgetConfigurationSave.Valid(this.customSettings(repositoryId, days));
+    return WidgetConfigurationSave.Valid(this.customSettings(repositoryId, days, targetBranches));
   }
 
   render() {
-    const { repositories, repositoryId, days, loading, error } = this.state;
+    const { repositories, repositoryId, days, targetBranches, loading, error } = this.state;
     return <main className="configuration">
       {loading ? <Spinner label="Loading repositories" /> : <>
         <label htmlFor="repository">Repository</label>
-        <select id="repository" value={repositoryId} onChange={event => this.update(event.target.value, days)}>
+        <select id="repository" value={repositoryId} onChange={event => this.update(event.target.value, days, targetBranches)}>
           <option value="">Select a repository</option>
           {repositories.map(repo => <option key={repo.id} value={repo.id}>{repo.name}</option>)}
         </select>
         <label htmlFor="days">Pull requests completed in the last</label>
-        <select id="days" value={days} onChange={event => this.update(repositoryId, Number(event.target.value) as LookbackDays)}>
+        <select id="days" value={days} onChange={event => this.update(repositoryId, Number(event.target.value) as LookbackDays, targetBranches)}>
           {LOOKBACK_DAYS.map(day => <option key={day} value={day}>{day} days</option>)}
         </select>
+        <label htmlFor="targetBranches">Target branches (comma-separated, * matches any text)</label>
+        <input id="targetBranches" type="text" value={targetBranches} placeholder="All branches"
+          onChange={event => this.update(repositoryId, days, event.target.value)} />
         {error && <p role="alert">{error}</p>}
       </>}
     </main>;

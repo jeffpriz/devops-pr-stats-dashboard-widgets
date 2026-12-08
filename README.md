@@ -36,6 +36,11 @@ period, and save. Each widget
 has its own settings and refreshes when the dashboard loads and when its
 configuration changes.
 
+Optionally enter comma-separated target branch patterns, such as
+`main, develop, Release/*`. Matching is case-sensitive, `*` matches any
+sequence of characters, and the optional `refs/heads/` prefix is ignored.
+Leave the field blank to include all target branches.
+
 ## Metrics
 
 All widgets include only completed pull requests whose **closed date**

@@ -55,12 +55,13 @@ h2 {
   font-size: 12px;
 }
 
-.configuration label, .configuration select {
+.configuration label, .configuration select, .configuration input {
   display: block;
   margin-bottom: 8px;
 }
 
-.configuration select {
+.configuration select, .configuration input {
+  box-sizing: border-box;
   width: 100%;
   margin-bottom: 20px;
   padding: 6px;

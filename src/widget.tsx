@@ -4,7 +4,7 @@ import { IConfigurableWidget, WidgetSettings, WidgetStatus, WidgetStatusHelper }
 import { GitPullRequestSearchCriteria, PullRequestStatus, PullRequestTimeRangeType } from "azure-devops-extension-api/Git";
 import { Spinner } from "azure-devops-ui/Spinner";
 import { gitClient, projectId } from "./azure";
-import { closedTrend, countClosed, fetchPages, formatDuration, parseSettings, summarize } from "./statistics";
+import { closedTrend, countClosed, fetchPages, filterTargetBranches, formatDuration, parseSettings, summarize } from "./statistics";
 import "azure-devops-ui/Core/core.css";
 import "./style.css";
 
@@ -56,8 +56,9 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
         minTime: start,
         maxTime: end
       } as GitPullRequestSearchCriteria;
-      const prs = await fetchPages((skip, top) =>
+      const allPrs = await fetchPages((skip, top) =>
         gitClient().getPullRequests(config.repositoryId, criteria, project, undefined, skip, top));
+      const prs = filterTargetBranches(allPrs, config.targetBranches);
       const result = this.props.kind === "trend"
         ? { trend: closedTrend(prs, end, config.days) }
         : this.props.kind === "count"
