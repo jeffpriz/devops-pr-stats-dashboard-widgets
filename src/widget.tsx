@@ -11,6 +11,7 @@ import "./style.css";
 interface State {
   title: string;
   repositoryName?: string;
+  targetBranches?: string;
   loading: boolean;
   count?: number;
   averageMilliseconds?: number;
@@ -38,11 +39,12 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
     const request = ++this.request;
     const config = parseSettings(settings.customSettings?.data);
     if (!config) {
-      this.setState({ title: settings.name, repositoryName: undefined, loading: false, count: undefined, trend: undefined });
+      this.setState({ title: settings.name, repositoryName: undefined, targetBranches: undefined, loading: false, count: undefined, trend: undefined });
       return WidgetStatusHelper.Unconfigured();
     }
 
-    this.setState({ title: settings.name, repositoryName: undefined, loading: true, count: undefined, trend: undefined });
+    const targetBranches = (config.targetBranches || "").split(",").map(pattern => pattern.trim()).filter(Boolean).join(", ");
+    this.setState({ title: settings.name, repositoryName: undefined, targetBranches, loading: true, count: undefined, trend: undefined });
     try {
       const end = new Date();
       const start = new Date(end.getTime() - config.days * 24 * 60 * 60 * 1000);
@@ -80,12 +82,13 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
   }
 
   render() {
-    const { title, repositoryName, loading, count, averageMilliseconds, days, trend } = this.state;
+    const { title, repositoryName, targetBranches, loading, count, averageMilliseconds, days, trend } = this.state;
     const displayTitle = this.props.kind === "duration" && title === "Pull Request Duration"
       ? "Average Pull Request Duration" : title;
     return <main className={this.props.kind === "trend" ? "widget trend-widget" : "widget"}>
       <h2 className={repositoryName ? "widget-title" : undefined} title={displayTitle}>{displayTitle}</h2>
       {repositoryName && <p className="repository-name" title={repositoryName}>{repositoryName}</p>}
+      {targetBranches && <p className="target-branches" title={`Target branches: ${targetBranches}`}>Target branches: {targetBranches}</p>}
       {loading ? <Spinner label="Loading pull requests" /> : this.props.kind === "trend" && trend ?
         <TrendChart buckets={trend} days={days || 30} /> : count !== undefined &&
         (this.props.kind === "count" ? <>

@@ -39,7 +39,8 @@ configuration changes.
 Optionally enter comma-separated target branch patterns, such as
 `main, develop, Release/*`. Matching is case-sensitive, `*` matches any
 sequence of characters, and the optional `refs/heads/` prefix is ignored.
-Leave the field blank to include all target branches.
+The configured patterns are displayed on the widget. Leave the field blank to
+include all target branches.
 
 ## Metrics
 

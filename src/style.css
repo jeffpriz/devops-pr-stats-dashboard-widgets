@@ -18,7 +18,7 @@ h2 {
   margin: 0 0 20px;
 }
 
-.widget h2, .repository-name {
+.widget h2, .repository-name, .target-branches {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
