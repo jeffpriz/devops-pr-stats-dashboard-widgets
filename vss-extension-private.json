@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "id": "pr-duration-widget-test-int",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "name": "Pull Request Dashboard Widgets - Test",
   "publisher": "OneLuckiDev",
   "description": "Show the average duration and count of completed pull requests.",
@@ -58,7 +58,14 @@
         "uri": "dist/widget.html",
         "icon": "asset://static/barIcon.png",
         "supportedScopes": ["project_team"],
-        "supportedSizes": [{ "rowSpan": 1, "columnSpan": 2 }],
+        "supportedSizes": [
+          { "rowSpan": 1, "columnSpan": 2 },
+          { "rowSpan": 1, "columnSpan": 3 },
+          { "rowSpan": 1, "columnSpan": 4 },
+          { "rowSpan": 2, "columnSpan": 2 },
+          { "rowSpan": 2, "columnSpan": 3 },
+          { "rowSpan": 2, "columnSpan": 4 }
+        ],
         "catalogIconUrl": "img/pr-duration-catalog.png",
         "previewImageUrl": "img/pr-duration-preview.png"
       }
@@ -73,7 +80,14 @@
         "uri": "dist/count-widget.html",
         "icon": "asset://static/barIcon.png",
         "supportedScopes": ["project_team"],
-        "supportedSizes": [{ "rowSpan": 1, "columnSpan": 2 }],
+        "supportedSizes": [
+          { "rowSpan": 1, "columnSpan": 2 },
+          { "rowSpan": 1, "columnSpan": 3 },
+          { "rowSpan": 1, "columnSpan": 4 },
+          { "rowSpan": 2, "columnSpan": 2 },
+          { "rowSpan": 2, "columnSpan": 3 },
+          { "rowSpan": 2, "columnSpan": 4 }
+        ],
         "catalogIconUrl": "img/pr-closed-count-catalog.png",
         "previewImageUrl": "img/pr-closed-count-preview.png"
       }
