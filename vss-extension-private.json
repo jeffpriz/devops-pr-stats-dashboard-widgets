@@ -1,11 +1,11 @@
 {
   "manifestVersion": 1,
   "id": "pr-duration-widget-test-internal",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": "Pull Request Duration Widget - Test",
   "publisher": "OneLuckiDev",
   "description": "Show the average duration and count of completed pull requests.",
-  "public": true,
+  "public": false,
   "targets": [{ "id": "Microsoft.VisualStudio.Services" }],
   "icons": {
       "default": "logo.png"
