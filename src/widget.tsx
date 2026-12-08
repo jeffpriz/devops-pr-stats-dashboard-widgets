@@ -10,6 +10,7 @@ import "./style.css";
 
 interface State {
   title: string;
+  repositoryName?: string;
   loading: boolean;
   count?: number;
   averageMilliseconds?: number;
@@ -36,15 +37,18 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
     const request = ++this.request;
     const config = parseSettings(settings.customSettings?.data);
     if (!config) {
-      this.setState({ title: settings.name, loading: false, count: undefined });
+      this.setState({ title: settings.name, repositoryName: undefined, loading: false, count: undefined });
       return WidgetStatusHelper.Unconfigured();
     }
 
-    this.setState({ title: settings.name, loading: true, count: undefined });
+    this.setState({ title: settings.name, repositoryName: undefined, loading: true, count: undefined });
     try {
       const end = new Date();
       const start = new Date(end.getTime() - config.days * 24 * 60 * 60 * 1000);
       const project = await projectId();
+      const repository = await gitClient().getRepository(config.repositoryId, project);
+      if (request !== this.request) return WidgetStatusHelper.Success();
+      this.setState({ repositoryName: repository.name });
       const criteria = {
         status: PullRequestStatus.Completed,
         queryTimeRangeType: PullRequestTimeRangeType.Closed,
@@ -72,9 +76,10 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
   }
 
   render() {
-    const { title, loading, count, averageMilliseconds, days } = this.state;
+    const { title, repositoryName, loading, count, averageMilliseconds, days } = this.state;
     return <main className="widget">
-      <h2>{title}</h2>
+      <h2 className={repositoryName ? "widget-title" : undefined}>{title}</h2>
+      {repositoryName && <p className="repository-name">{repositoryName}</p>}
       {loading ? <Spinner label="Loading pull requests" /> : count !== undefined &&
         (this.props.kind === "count" ? <>
           <div className="average">{count}</div>

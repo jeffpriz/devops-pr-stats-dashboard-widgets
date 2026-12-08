@@ -14,6 +14,14 @@ h2 {
   margin: 0 0 20px;
 }
 
+.widget-title {
+  margin-bottom: 4px;
+}
+
+.repository-name {
+  margin: 0 0 20px;
+}
+
 .average {
   font-size: 30px;
   font-weight: 600;
