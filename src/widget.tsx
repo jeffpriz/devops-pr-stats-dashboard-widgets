@@ -106,7 +106,10 @@ function TrendChart({ buckets, days }: { buckets: ReturnType<typeof closedTrend>
   const labelStep = Math.ceil(buckets.length / 6);
   return <div className="trend-chart">
     <svg viewBox="0 0 800 260" preserveAspectRatio="none" role="img"
-      aria-label={`Completed pull requests by close date over the last ${days} days`}>
+      aria-label={`Completed pull requests by close date over the last ${days} days`} aria-describedby="trend-description">
+      <desc id="trend-description">{buckets.map(bucket =>
+        `${bucket.start.toISOString()} to ${bucket.end.toISOString()}: ${bucket.count} completed PRs`
+      ).join("; ")}</desc>
       <line x1="50" y1="210" x2="790" y2="210" stroke="currentColor" />
       <text x="44" y="215" textAnchor="end">0</text>
       <text x="44" y="25" textAnchor="end">{max}</text>
