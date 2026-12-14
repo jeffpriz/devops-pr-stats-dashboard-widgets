@@ -85,10 +85,8 @@ html, body, #root {
   flex-direction: column;
 }
 
-.trend-chart svg {
-  width: 100%;
+.trend-canvas {
+  position: relative;
   flex: 1;
   min-height: 0;
-  font-size: 15px;
-  fill: currentColor;
 }

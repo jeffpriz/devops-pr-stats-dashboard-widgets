@@ -13,6 +13,15 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React }
 }).outputText;
 const require = createRequire(import.meta.url);
+const chartSource = await readFile(new URL("../src/trend-chart.tsx", import.meta.url), "utf8");
+const compiledChart = ts.transpileModule(chartSource, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React }
+}).outputText;
+const chartExports = {};
+const Chart = Object.assign(class {}, { register() {} });
+runInThisContext(`(function (exports, require) { ${compiledChart}\n})`)(
+  chartExports, name => name === "chart.js" ? new Proxy({ Chart }, { get: (target, key) => target[key] ?? {} }) : require(name)
+);
 const { renderToStaticMarkup } = ReactDOMServer;
 
 function createWidget(kind, client) {
@@ -34,6 +43,7 @@ function createWidget(kind, client) {
     "azure-devops-ui/Spinner": { Spinner: () => React.createElement("span", null, "Loading") },
     "./azure": { gitClient: () => client, projectId: async () => "project" },
     "./statistics": statistics,
+    "./trend-chart": chartExports,
     "azure-devops-ui/Core/core.css": {},
     "./style.css": {}
   };
@@ -125,7 +135,7 @@ test("trend widget renders completed PRs and refreshes its chart", async () => {
   assert.match(html, /Repository/);
   assert.match(html, /aria-label="Completed pull requests by close date over the last 30 days"/);
   assert.match(html, /: 1 completed PRs/);
-  assert.equal((html.match(/<title>/g) || []).length, 4);
+  assert.match(html, /<canvas/);
   assert.equal(calls[0].criteria.status, 3);
   assert.equal(calls[0].criteria.queryTimeRangeType, 1);
   assert.equal(calls[0].project, "project");
@@ -134,7 +144,7 @@ test("trend widget renders completed PRs and refreshes its chart", async () => {
   html = renderToStaticMarkup(widget.render());
   assert.doesNotMatch(html, /: 1 completed PRs/);
   assert.equal(await widget.reload({ name: "Unconfigured" }), "unconfigured");
-  assert.doesNotMatch(renderToStaticMarkup(widget.render()), /<svg/);
+  assert.doesNotMatch(renderToStaticMarkup(widget.render()), /<canvas/);
 });
 
 test("all widgets filter and display target branches, including on reload", async () => {

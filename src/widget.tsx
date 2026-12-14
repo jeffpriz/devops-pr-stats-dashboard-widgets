@@ -4,6 +4,7 @@ import { IConfigurableWidget, WidgetSettings, WidgetStatus, WidgetStatusHelper }
 import { GitPullRequestSearchCriteria, PullRequestStatus, PullRequestTimeRangeType } from "azure-devops-extension-api/Git";
 import { Spinner } from "azure-devops-ui/Spinner";
 import { gitClient, projectId } from "./azure";
+import { TrendChart } from "./trend-chart";
 import { closedTrend, countClosed, fetchPages, filterTargetBranches, formatDuration, parseSettings, summarize } from "./statistics";
 import "azure-devops-ui/Core/core.css";
 import "./style.css";
@@ -102,33 +103,4 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
           </>)}
     </main>;
   }
-}
-
-function TrendChart({ buckets, days }: { buckets: ReturnType<typeof closedTrend>; days: number }) {
-  const max = Math.max(1, ...buckets.map(bucket => bucket.count));
-  const width = 740 / buckets.length;
-  const labelStep = Math.ceil(buckets.length / 6);
-  return <div className="trend-chart">
-    <svg viewBox="0 0 800 260" preserveAspectRatio="none" role="img"
-      aria-label={`Completed pull requests by close date over the last ${days} days`} aria-describedby="trend-description">
-      <desc id="trend-description">{buckets.map(bucket =>
-        `${bucket.start.toISOString()} to ${bucket.end.toISOString()}: ${bucket.count} completed PRs`
-      ).join("; ")}</desc>
-      <line x1="50" y1="210" x2="790" y2="210" stroke="currentColor" />
-      <text x="44" y="215" textAnchor="end">0</text>
-      <text x="44" y="25" textAnchor="end">{max}</text>
-      {buckets.map((bucket, index) => {
-        const x = 50 + index * width;
-        const height = 190 * bucket.count / max;
-        return <g key={bucket.start.toISOString()}>
-          <rect x={x} y="20" width={width} height="190" fill="transparent">
-            <title>{`${bucket.start.toISOString()} – ${bucket.end.toISOString()}: ${bucket.count} completed PRs`}</title>
-          </rect>
-          <rect x={x + width * 0.1} y={210 - height} width={width * 0.8} height={height} fill="#0078d4" pointerEvents="none" />
-          {index % labelStep === 0 && <text x={Math.min(x, 690)} y="235">{bucket.start.toISOString().slice(0, 10)}</text>}
-        </g>;
-      })}
-    </svg>
-    <p>Bucket start dates (UTC)</p>
-  </div>;
 }
