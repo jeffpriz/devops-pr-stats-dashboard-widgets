@@ -19,8 +19,11 @@ Currently we add 4 widgets
 ## Source
 [GitHub](https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets)
 
-## Issues
-[File an issue](https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets/issues)
+## Support
+[File an issue](https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets/issues) for help or to report a problem.
+
+## License
+This extension is licensed under the [GNU General Public License v3.0 or later](https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets/blob/main/LICENSE).
 
 ## Credits
 [Jeff Przylucki](http://www.oneluckidev.com)
