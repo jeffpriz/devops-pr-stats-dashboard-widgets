@@ -7,13 +7,13 @@ export interface Settings {
   targetBranches?: string;
 }
 
-export function parseSettings(data?: string): Settings | undefined {
+export function parseSettings(data?: string, allRepositories = false): Settings | undefined {
   try {
     const value = JSON.parse(data || "null");
-    if (value && typeof value.repositoryId === "string" && value.repositoryId.trim() &&
+    if (value && (allRepositories || (typeof value.repositoryId === "string" && value.repositoryId.trim())) &&
         LOOKBACK_DAYS.includes(value.days) &&
         (value.targetBranches === undefined || typeof value.targetBranches === "string")) {
-      return { repositoryId: value.repositoryId, days: value.days,
+      return { repositoryId: allRepositories ? "" : value.repositoryId, days: value.days,
         ...(value.targetBranches === undefined ? {} : { targetBranches: value.targetBranches }) };
     }
   } catch {
