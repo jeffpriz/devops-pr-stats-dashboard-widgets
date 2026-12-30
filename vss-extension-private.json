@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "id": "pr-duration-widget-test-int",
-  "version": "1.0.8",
+  "version": "1.0.11",
   "name": "Pull Request Dashboard Widgets - Test",
   "publisher": "OneLuckiDev",
   "description": "Show the average duration, count, and trend of completed pull requests.",
@@ -28,6 +28,10 @@
     ],
   "scopes": ["vso.code"],
   "files": [
+      {
+        "path": "img/PRDashboard.png",
+        "addressable": true
+      },
       { "path": "dist", "addressable": true },
       { "path": "img", "addressable": true }
   ],

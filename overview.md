@@ -1,21 +1,26 @@
 
-# Azure DevOps Pull Request Stats
+# Pull Request Dashboard Widgets
 
-This Extension to Azure DevOps will give you a new Hub in your repositories section that is aimed at providing some statistical insights in to your Pull Request process.  This will show you things like the average time a PR is open, and show trends over time.  It will show you what branches are getting pull requests created for.  It will show you who is approving the Pull Requests, and what their voting trends are.  It will also show you what Groups have been assigned as reviewers of the Pull Requests are, and show you their voting history on the Pull Requests for your repository.
+This Extension to Azure DevOps give you a new collection of widgets to add to your Azure DevOps Dashboards to enable you to view insightful statistics in to your Repository's Pull Request activity.
+
+Currently we add 4 widgets
+  1.  Closed Pull Requests -- For a single repository review the number of Pull Requests closed for a given period of time.  Filterable on the target branch.
+
+  2. Average Pull Request Duration -- For a single repository shows you the average time that your pull reqeusts were open for.  Filterable on the target branch.
+
+  3. Closed Pull Request Trend -- For a Single repository, show a bar graph to trend the cound of pull requests closed over time.
+
+  4. All Repository Closed Pull Requests -- For all repositories that the current user has permissions to, retrieives the count of pull requests that were closed for a given period of time.  Filterable by target branch.
 
 ## Images
 
-![request open and closed trends](images/trendChart.JPG)
-
-![target branches](images/targetBranches.JPG)
-
-![reivewers](images/reviewerVote.JPG)
+![Dashboard Example](img/PRDashboard.png)
 
 ## Source
-[GitHub](https://github.com/jeffpriz/devops-pr-stats)
+[GitHub](https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets)
 
 ## Issues
-[File an issue](https://github.com/jeffpriz/devops-pr-stats/issues)
+[File an issue](https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets/issues)
 
 ## Credits
 [Jeff Przylucki](http://www.oneluckidev.com)
