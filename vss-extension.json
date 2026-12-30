@@ -35,6 +35,9 @@
       "support": {
           "uri": "https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets/issues"
       },
+      "privacypolicy": {
+          "uri": "https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets/blob/main/PRIVACY.md"
+      },
       "repository": {
           "uri": "https://github.com/jeffpriz/devops-pr-stats-dashboard-widgets"
       }
