@@ -93,6 +93,28 @@
       }
     },
     {
+      "id": "pr-all-closed-count",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": ["ms.vss-dashboards-web.widget-catalog", ".pr-all-closed-count-configuration"],
+      "properties": {
+        "name": "All Repository Closed Pull Requests",
+        "description": "Total pull requests completed across project repositories in the selected timeframe.",
+        "uri": "dist/all-count-widget.html",
+        "icon": "asset://static/barIcon.png",
+        "supportedScopes": ["project_team"],
+        "supportedSizes": [
+          { "rowSpan": 1, "columnSpan": 2 },
+          { "rowSpan": 1, "columnSpan": 3 },
+          { "rowSpan": 1, "columnSpan": 4 },
+          { "rowSpan": 2, "columnSpan": 2 },
+          { "rowSpan": 2, "columnSpan": 3 },
+          { "rowSpan": 2, "columnSpan": 4 }
+        ],
+        "catalogIconUrl": "img/pr-closed-count-catalog.png",
+        "previewImageUrl": "img/pr-closed-count-preview.png"
+      }
+    },
+    {
       "id": "pr-closed-trend",
       "type": "ms.vss-dashboards-web.widget",
       "targets": ["ms.vss-dashboards-web.widget-catalog", ".pr-duration-configuration"],
@@ -121,6 +143,15 @@
         ],
         "catalogIconUrl": "img/pr-closed-count-catalog.png",
         "previewImageUrl": "img/pr-closed-count-preview.png"
+      }
+    },
+    {
+      "id": "pr-all-closed-count-configuration",
+      "type": "ms.vss-dashboards-web.widget-configuration",
+      "targets": ["ms.vss-dashboards-web.widget-configuration"],
+      "properties": {
+        "name": "All Repository Closed Pull Requests Configuration",
+        "uri": "dist/all-count-configuration.html"
       }
     },
     {

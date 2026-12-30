@@ -18,18 +18,20 @@ interface State {
   averageMilliseconds?: number;
   days?: number;
   trend?: ReturnType<typeof closedTrend>;
+  repositoriesFound?: number;
+  repositoriesReported?: number;
 }
 
 interface Props {
-  kind: "duration" | "count" | "trend";
+  kind: "duration" | "count" | "trend" | "all-count";
 }
 
 export class Widget extends React.Component<Props, State> implements IConfigurableWidget {
-  state: State = { title: this.props.kind === "trend" ? "Closed Pull Request Trend" : this.props.kind === "count" ? "Closed Pull Requests" : "Average Pull Request Duration", loading: false };
+  state: State = { title: this.props.kind === "trend" ? "Closed Pull Request Trend" : this.props.kind === "all-count" ? "All Repository Closed Pull Requests" : this.props.kind === "count" ? "Closed Pull Requests" : "Average Pull Request Duration", loading: false };
   private request = 0;
 
   componentDidMount() {
-    SDK.init().then(() => SDK.register(this.props.kind === "trend" ? "pr-closed-trend" : this.props.kind === "count" ? "pr-closed-count" : "pr-duration", this));
+    SDK.init().then(() => SDK.register(this.props.kind === "trend" ? "pr-closed-trend" : this.props.kind === "all-count" ? "pr-all-closed-count" : this.props.kind === "count" ? "pr-closed-count" : "pr-duration", this));
   }
 
   async preload(): Promise<WidgetStatus> {
@@ -38,27 +40,48 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
 
   async load(settings: WidgetSettings): Promise<WidgetStatus> {
     const request = ++this.request;
-    const config = parseSettings(settings.customSettings?.data);
+    const config = parseSettings(settings.customSettings?.data, this.props.kind === "all-count");
     if (!config) {
-      this.setState({ title: settings.name, repositoryName: undefined, targetBranches: undefined, loading: false, count: undefined, trend: undefined });
+      this.setState({ title: settings.name, repositoryName: undefined, targetBranches: undefined, loading: false, count: undefined, trend: undefined, repositoriesFound: undefined, repositoriesReported: undefined });
       return WidgetStatusHelper.Unconfigured();
     }
 
     const targetBranches = (config.targetBranches || "").split(",").map(pattern => pattern.trim()).filter(Boolean).join(", ");
-    this.setState({ title: settings.name, repositoryName: undefined, targetBranches, loading: true, count: undefined, trend: undefined });
+    this.setState({ title: settings.name, repositoryName: undefined, targetBranches, loading: true, count: undefined, trend: undefined, repositoriesFound: undefined, repositoriesReported: undefined });
     try {
       const end = new Date();
       const start = new Date(end.getTime() - config.days * 24 * 60 * 60 * 1000);
       const project = await projectId();
-      const repository = await gitClient().getRepository(config.repositoryId, project);
-      if (request !== this.request) return WidgetStatusHelper.Success();
-      this.setState({ repositoryName: repository.name });
       const criteria = {
         status: PullRequestStatus.Completed,
         queryTimeRangeType: PullRequestTimeRangeType.Closed,
         minTime: start,
         maxTime: end
       } as GitPullRequestSearchCriteria;
+      if (this.props.kind === "all-count") {
+        const repositories = await gitClient().getRepositories(project);
+        let count = 0;
+        let repositoriesReported = 0;
+        for (const repository of repositories) {
+          if (request !== this.request) return WidgetStatusHelper.Success();
+          try {
+            const prs = await fetchPages((skip, top) =>
+              gitClient().getPullRequests(repository.id, criteria, project, undefined, skip, top));
+            count += countClosed(filterTargetBranches(prs, config.targetBranches), start, end);
+            repositoriesReported++;
+          } catch (error) {
+            const status = (error as { status?: number })?.status;
+            if (status !== 401 && status !== 403) throw error;
+          }
+        }
+        if (request === this.request) {
+          this.setState({ count, days: config.days, repositoriesFound: repositories.length, repositoriesReported, loading: false });
+        }
+        return WidgetStatusHelper.Success();
+      }
+      const repository = await gitClient().getRepository(config.repositoryId, project);
+      if (request !== this.request) return WidgetStatusHelper.Success();
+      this.setState({ repositoryName: repository.name });
       const allPrs = await fetchPages((skip, top) =>
         gitClient().getPullRequests(config.repositoryId, criteria, project, undefined, skip, top));
       const prs = filterTargetBranches(allPrs, config.targetBranches);
@@ -83,7 +106,7 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
   }
 
   render() {
-    const { title, repositoryName, targetBranches, loading, count, averageMilliseconds, days, trend } = this.state;
+    const { title, repositoryName, targetBranches, loading, count, averageMilliseconds, days, trend, repositoriesFound, repositoriesReported } = this.state;
     const displayTitle = this.props.kind === "duration" && title === "Pull Request Duration"
       ? "Average Pull Request Duration" : title;
     return <main className={this.props.kind === "trend" ? "widget trend-widget" : "widget"}>
@@ -92,9 +115,10 @@ export class Widget extends React.Component<Props, State> implements IConfigurab
       {targetBranches && <p className="target-branches" title={`Target branches: ${targetBranches}`}>Target branches: {targetBranches}</p>}
       {loading ? <Spinner label="Loading pull requests" /> : this.props.kind === "trend" && trend ?
         <TrendChart buckets={trend} days={days || 30} /> : count !== undefined &&
-        (this.props.kind === "count" ? <>
+        (this.props.kind === "count" || this.props.kind === "all-count" ? <>
           <div className="average">{count}</div>
           <p>PR{count === 1 ? "" : "s"} completed in the last {days} days</p>
+          {this.props.kind === "all-count" && <p>Based on {repositoriesReported} repositories out of {repositoriesFound} repositories found</p>}
         </> : count === 0 ? <p>No pull requests completed in the last {days} days.</p> :
           <>
             <div className="average duration">{formatDuration(averageMilliseconds || 0)}</div>

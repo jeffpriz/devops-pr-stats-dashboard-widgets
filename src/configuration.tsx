@@ -21,22 +21,22 @@ interface State {
   error?: string;
 }
 
-class Configuration extends React.Component<{}, State> implements IWidgetConfiguration {
+class Configuration extends React.Component<{ allRepositories?: boolean }, State> implements IWidgetConfiguration {
   state: State = { repositories: [], repositoryId: "", days: 30, targetBranches: "", loading: true };
   private widgetContext?: IWidgetConfigurationContext;
 
   componentDidMount() {
     SDK.init().then(() => {
-      SDK.register("pr-duration-configuration", this);
+      SDK.register(this.props.allRepositories ? "pr-all-closed-count-configuration" : "pr-duration-configuration", this);
       SDK.resize(400, 350);
     });
   }
 
   async load(settings: WidgetSettings, context: IWidgetConfigurationContext): Promise<WidgetStatus> {
     this.widgetContext = context;
-    const config = parseSettings(settings.customSettings?.data);
+    const config = parseSettings(settings.customSettings?.data, this.props.allRepositories);
     try {
-      const repositories = await gitClient().getRepositories(await projectId());
+      const repositories = this.props.allRepositories ? [] : await gitClient().getRepositories(await projectId());
       this.setState({
         repositories,
         repositoryId: config?.repositoryId || "",
@@ -65,7 +65,7 @@ class Configuration extends React.Component<{}, State> implements IWidgetConfigu
 
   async onSave(): Promise<SaveStatus> {
     const { repositoryId, days, targetBranches, repositories } = this.state;
-    if (!repositories.some(repo => repo.id === repositoryId)) {
+    if (!this.props.allRepositories && !repositories.some(repo => repo.id === repositoryId)) {
       this.setState({ error: "Select a repository." });
       return WidgetConfigurationSave.Invalid();
     }
@@ -76,11 +76,11 @@ class Configuration extends React.Component<{}, State> implements IWidgetConfigu
     const { repositories, repositoryId, days, targetBranches, loading, error } = this.state;
     return <main className="configuration">
       {loading ? <Spinner label="Loading repositories" /> : <>
-        <label htmlFor="repository">Repository</label>
+        {!this.props.allRepositories && <><label htmlFor="repository">Repository</label>
         <select id="repository" value={repositoryId} onChange={event => this.update(event.target.value, days, targetBranches)}>
           <option value="">Select a repository</option>
           {repositories.map(repo => <option key={repo.id} value={repo.id}>{repo.name}</option>)}
-        </select>
+        </select></>}
         <label htmlFor="days">Pull requests completed in the last</label>
         <select id="days" value={days} onChange={event => this.update(repositoryId, Number(event.target.value) as LookbackDays, targetBranches)}>
           {LOOKBACK_DAYS.map(day => <option key={day} value={day}>{day} days</option>)}
@@ -94,4 +94,5 @@ class Configuration extends React.Component<{}, State> implements IWidgetConfigu
   }
 }
 
-ReactDOM.render(<Configuration />, document.getElementById("root"));
+const root = document.getElementById("root");
+ReactDOM.render(<Configuration allRepositories={root?.dataset.allRepositories === "true"} />, root);
