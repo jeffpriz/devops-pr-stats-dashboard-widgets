@@ -200,3 +200,70 @@ test("target branch filtering includes matches from later pages", async () => {
   assert.deepEqual(calls, [0, 100]);
   assert.equal(widget.state.count, 1);
 });
+
+test("all-repository count filters paginated results and skips inaccessible repositories", async () => {
+  const closed = new Date();
+  const calls = [];
+  const client = {
+    getRepositories: async project => {
+      assert.equal(project, "project");
+      return [{ id: "first" }, { id: "denied" }, { id: "partial" }, { id: "last" }];
+    },
+    getPullRequests: async (id, criteria, project, unused, skip, top) => {
+      calls.push([id, skip, top]);
+      assert.equal(criteria.status, 3);
+      assert.equal(criteria.queryTimeRangeType, 1);
+      assert.equal(project, "project");
+      if (id === "denied" || (id === "partial" && skip === 100)) throw { status: 403 };
+      if (id === "partial") return Array.from({ length: 100 }, (_, i) =>
+        ({ pullRequestId: i, status: 3, closedDate: closed, targetRefName: "refs/heads/main" }));
+      if (id === "first" && skip === 0) return Array.from({ length: 100 }, (_, i) =>
+        ({ pullRequestId: i, status: 3, closedDate: closed, targetRefName: "refs/heads/other" }));
+      return [
+        { pullRequestId: 1, status: 3, closedDate: closed, targetRefName: "refs/heads/main" },
+        { pullRequestId: 1, status: 3, closedDate: closed, targetRefName: "refs/heads/main" },
+        { pullRequestId: 2, status: 2, closedDate: closed, targetRefName: "refs/heads/main" },
+        { pullRequestId: 3, status: 3, closedDate: new Date(closed.getTime() - 31 * 86400000), targetRefName: "refs/heads/main" }
+      ];
+    }
+  };
+  const widget = createWidget("all-count", client);
+  assert.equal(await widget.load({ name: "All", customSettings: { data: '{"days":30,"targetBranches":"main"}' } }), "success");
+  assert.equal(widget.state.count, 2);
+  assert.deepEqual(calls, [["first", 0, 100], ["first", 100, 100], ["denied", 0, 100],
+    ["partial", 0, 100], ["partial", 100, 100], ["last", 0, 100]]);
+  const html = renderToStaticMarkup(widget.render());
+  assert.match(html, /Based on 2 repositories out of 4 repositories found/);
+  assert.match(html, /Target branches: main/);
+  assert.match(html, />2<\/div><p>PRs completed in the last 30 days/);
+});
+
+test("all-repository count handles empty projects, errors, and stale reloads", async () => {
+  let resolveOld;
+  let repositories = [{ id: "old" }];
+  const client = {
+    getRepositories: async () => repositories,
+    getPullRequests: async () => new Promise(resolve => { resolveOld = resolve; })
+  };
+  const widget = createWidget("all-count", client);
+  const config = { name: "All", customSettings: { data: '{"days":30}' } };
+  const old = widget.load(config);
+  while (!resolveOld) await Promise.resolve();
+  repositories = [];
+  assert.equal(await widget.reload(config), "success");
+  resolveOld([{ pullRequestId: 1, status: 3, closedDate: new Date() }]);
+  await old;
+  assert.equal(widget.state.count, 0);
+  assert.match(renderToStaticMarkup(widget.render()), /Based on 0 repositories out of 0 repositories found/);
+  repositories = [{ id: "denied" }];
+  client.getPullRequests = async () => { throw { status: 401 }; };
+  assert.equal(await widget.reload(config), "success");
+  assert.match(renderToStaticMarkup(widget.render()), /Based on 0 repositories out of 1 repositories found/);
+  repositories = [{ id: "error" }];
+  client.getPullRequests = async () => { throw { status: 500 }; };
+  assert.equal(await widget.reload(config), "failure");
+  assert.doesNotMatch(renderToStaticMarkup(widget.render()), /Based on/);
+  client.getRepositories = async () => { throw { status: 403 }; };
+  assert.equal(await widget.reload(config), "failure");
+  assert.equal(await widget.reload({ name: "Unconfigured" }), "unconfigured");
+});

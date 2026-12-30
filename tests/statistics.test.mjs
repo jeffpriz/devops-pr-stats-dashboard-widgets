@@ -21,6 +21,11 @@ test("validates saved settings and supported periods", () => {
   assert.deepEqual(parseSettings('{"repositoryId":"repo","days":30,"targetBranches":"main, Release/*"}'),
     { repositoryId: "repo", days: 30, targetBranches: "main, Release/*" });
   assert.equal(parseSettings('{"repositoryId":"repo","days":30,"targetBranches":42}'), undefined);
+  assert.deepEqual(parseSettings('{"days":60,"targetBranches":"main"}', true),
+    { repositoryId: "", days: 60, targetBranches: "main" });
+  assert.equal(parseSettings('{"days":60}'), undefined);
+  assert.equal(parseSettings('{"days":14}', true), undefined);
+  assert.equal(parseSettings('{"days":30,"targetBranches":42}', true), undefined);
 });
 
 test("filters target branches by exact names and literal wildcard patterns", () => {

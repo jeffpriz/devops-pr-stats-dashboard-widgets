@@ -30,9 +30,10 @@ builds the VSIX using `vss-extension.json`. Download the `extension-vsix`
 artifact from a successful workflow run. CI does not publish the extension;
 the package uses the publisher specified in the manifest.
 
-Add **Average Pull Request Duration**, **Closed Pull Requests**, or **Closed Pull
-Request Trend** to a project team dashboard, configure the repository and lookback
-period, and save. Each widget
+Add **Average Pull Request Duration**, **Closed Pull Requests**, **All Repository
+Closed Pull Requests**, or **Closed Pull Request Trend** to a project team dashboard,
+configure the lookback period and, for single-repository widgets, the repository,
+and save. Each widget
 has its own settings and refreshes when the dashboard loads and when its
 configuration changes.
 
@@ -52,6 +53,13 @@ including zero when none qualify. **Average Pull Request Duration** averages
 `closedDate - creationDate` across those pull requests, displays the result in
 days, hours, minutes, and seconds rounded to the nearest second, and shows an
 empty state when none qualify.
+
+**All Repository Closed Pull Requests** sums completed PRs across project
+repositories and displays the number successfully reported out of the number
+returned by the project repository listing. Repositories denied to the current
+user are skipped; a repository is included only when all its PR pages are
+retrieved successfully. Other errors are reported instead of showing an
+incomplete total.
 
 **Closed Pull Request Trend** displays counts in consecutive 7–14 day buckets
 covering the entire selected rolling window. Bucket start dates are shown in
