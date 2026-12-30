@@ -28,10 +28,7 @@
     ],
   "scopes": ["vso.code"],
   "files": [
-      {
-        "path": "img/PRDashboard.png",
-        "addressable": true
-      },
+
       { "path": "dist", "addressable": true },
       { "path": "img", "addressable": true }
   ],
